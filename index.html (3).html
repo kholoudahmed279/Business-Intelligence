@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>BIS401 | Business Intelligence Quiz Studio</title>
+<style>
+:root{
+ --bg:#f3f6fb;--surface:#fff;--surface2:#f7f9fc;--ink:#182235;--muted:#68758a;
+ --line:#e4eaf2;--brand:#465be6;--brand2:#6d7cf0;--good:#13845b;--good-bg:#e8f7f0;
+ --bad:#c34450;--bad-bg:#fff0f1;--amber:#a96a13;--amber-bg:#fff5df;
+ --shadow:0 12px 34px rgba(25,42,75,.08);--radius:18px
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #aab4ff;outline-offset:2px}
+.app{max-width:1240px;margin:auto;padding:22px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#465be6,#8994ff);display:grid;place-items:center;color:white;font-weight:900;font-size:18px;box-shadow:0 8px 18px #465be633}
+.brand h1{font-size:18px;line-height:1.2;margin:0}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--surface);padding:8px 12px;border-radius:999px;color:var(--muted);font-size:12px;font-weight:700}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}
+.sidebar,.panel,.stat,.question-card,.report-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.sidebar{padding:18px;position:sticky;top:16px}
+.side-title{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:0 0 12px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:22px}
+.stat{padding:12px;box-shadow:none;border-radius:13px}
+.stat strong{display:block;font-size:22px;line-height:1.2}.stat span{font-size:11px;color:var(--muted)}
+.navbtn{width:100%;border:0;background:transparent;color:#526078;text-align:left;padding:10px 12px;border-radius:11px;font-weight:700;margin:2px 0}
+.navbtn:hover,.navbtn.active{background:#eef0ff;color:var(--brand)}
+.side-note{font-size:12px;color:var(--muted);margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.main{min-width:0}
+.hero{padding:24px 26px;background:linear-gradient(120deg,#182449,#3d4fbd);color:#fff;border-radius:22px;box-shadow:var(--shadow);margin-bottom:18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:-70px;top:-105px;box-shadow:0 0 0 30px #ffffff0b,0 0 0 65px #ffffff08}
+.hero h2{margin:0;font-size:clamp(23px,3vw,31px);letter-spacing:-.03em}.hero p{margin:8px 0 0;color:#dce2ff;max-width:660px}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.hero-meta span{font-size:11px;border:1px solid #ffffff35;border-radius:99px;padding:5px 9px;color:#edf0ff}
+.panel{padding:22px;margin-bottom:18px;box-shadow:0 6px 22px rgba(25,42,75,.045)}
+.panel h3{font-size:17px;margin:0 0 5px}.sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field label{display:block;font-size:12px;font-weight:800;color:#4f5d73;margin-bottom:6px}
+.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
+.field select[multiple]{height:130px}
+.filter-help{font-size:11px;color:var(--muted);margin-top:5px}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.btn{border:1px solid transparent;border-radius:11px;padding:10px 15px;font-weight:800;font-size:13px;transition:.15s}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 14px #465be62b}.btn-primary:hover{background:#3548cf;transform:translateY(-1px)}
+.btn-secondary{background:#eef0ff;color:var(--brand);border-color:#e0e4ff}.btn-plain{background:#fff;border-color:var(--line);color:#46536a}
+.btn-danger{background:var(--bad-bg);color:var(--bad);border-color:#f8dadd}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.hidden{display:none!important}
+.session-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.session-tags{display:flex;gap:7px;flex-wrap:wrap}.tag{font-size:11px;font-weight:800;padding:5px 9px;border-radius:99px;background:#eef0ff;color:var(--brand)}
+.tag.neutral{background:#f0f3f7;color:#59677c}
+.timer{font-variant-numeric:tabular-nums;font-weight:900;background:#fff5df;color:#8d5c11;border:1px solid #f5e5bf;padding:7px 11px;border-radius:10px}
+.progress-track{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:12px 0 18px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--brand),#8a96ff);transition:width .25s}
+.question-card{padding:24px;box-shadow:none}
+.q-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:12px;font-weight:800}
+.q-text{font-size:clamp(18px,2.3vw,23px);line-height:1.4;letter-spacing:-.02em;margin:18px 0 20px;font-weight:750}
+.options{display:grid;gap:10px}
+.option{width:100%;display:flex;align-items:flex-start;gap:12px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);transition:.15s}
+.option:hover:not(:disabled){border-color:#aeb8ff;background:#f8f9ff}
+.option .letter{flex:0 0 27px;width:27px;height:27px;border-radius:8px;background:#f0f3f8;color:#647188;display:grid;place-items:center;font-size:12px;font-weight:900}
+.option.selected{border-color:var(--brand);background:#f2f3ff}
+.option.correct{border-color:#8bd4b3;background:var(--good-bg)}
+.option.wrong{border-color:#f1aab0;background:var(--bad-bg)}
+.option:disabled{cursor:default;opacity:1}
+.feedback{margin-top:17px;border-radius:13px;padding:15px;border:1px solid var(--line);background:var(--surface2)}
+.feedback.good{background:var(--good-bg);border-color:#c8ead9}.feedback.bad{background:var(--bad-bg);border-color:#f3d0d3}
+.feedback h4{margin:0 0 5px;font-size:14px}.feedback p{margin:6px 0;font-size:13px}
+.source-line{font-size:11px;color:var(--muted);margin-top:16px}
+.question-controls{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:18px}
+.kbd{font-size:11px;color:var(--muted)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.review-list{display:grid;gap:10px}
+.review-item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.review-item strong{display:block;font-size:13px}.review-item p{font-size:12px;color:var(--muted);margin:5px 0}
+.badges{display:flex;gap:9px;flex-wrap:wrap}
+.badge{padding:9px 12px;border-radius:12px;background:#fff5df;color:#81550e;border:1px solid #f1dfb8;font-size:12px;font-weight:800}
+.badge.locked{background:#f2f4f7;color:#929bab;border-color:#e7ebf0}
+.report-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.report-card{padding:14px;box-shadow:none}.report-card strong{font-size:24px;display:block}.report-card span{font-size:11px;color:var(--muted)}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.topicbar{display:flex;align-items:center;gap:8px;min-width:150px}
+.mini-track{width:75px;height:6px;background:#edf0f5;border-radius:9px;overflow:hidden}.mini-fill{height:100%;background:var(--brand)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#182235;color:white;padding:10px 15px;border-radius:11px;font-size:12px;box-shadow:var(--shadow);z-index:20}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static}.stat-grid{grid-template-columns:repeat(4,1fr)}.sidebar-nav{display:grid;grid-template-columns:repeat(3,1fr)}.side-note{display:none}}
+@media(max-width:560px){.app{padding:12px}.topbar{align-items:flex-start}.top-actions{justify-content:flex-end}.brand h1{font-size:15px}.brand p{font-size:10px}.logo{width:40px;height:40px}.hero{padding:20px}.panel{padding:17px}.filters{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}.sidebar-nav{grid-template-columns:repeat(2,1fr)}.question-card{padding:17px}.report-grid{grid-template-columns:repeat(2,1fr)}.question-controls{align-items:stretch}.question-controls .btn{flex:1}.kbd{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="topbar">
+  <div class="brand"><div class="logo">BI</div><div><h1>BIS401 Quiz Studio</h1><p>Business Intelligence in Practice · Lecture 01</p></div></div>
+  <div class="top-actions"><span class="pill" id="bankCount">64 verified questions</span><span class="pill">Offline-ready · Single file</span></div>
+ </header>
+ <div class="layout">
+  <aside class="sidebar">
+   <p class="side-title">Your learning dashboard</p>
+   <div class="stat-grid">
+    <div class="stat"><strong id="statAttempted">0</strong><span>Answered</span></div>
+    <div class="stat"><strong id="statAccuracy">—</strong><span>Accuracy</span></div>
+    <div class="stat"><strong id="statWrong">0</strong><span>To review</span></div>
+    <div class="stat"><strong id="statRuns">0</strong><span>Quiz runs</span></div>
+   </div>
+   <p class="side-title">Workspace</p>
+   <nav class="sidebar-nav">
+    <button class="navbtn active" data-view="setup">▦ Quiz setup</button>
+    <button class="navbtn" data-view="wrong">↻ Wrong answers</button>
+    <button class="navbtn" data-view="report">▤ Performance</button>
+   </nav>
+   <div class="side-note">Your learning progress and wrong-answer list are saved in this browser on this device.</div>
+  </aside>
+  <main class="main">
+   <section class="hero">
+    <h2>Learn the logic behind the data.</h2>
+    <p>Practice with the complete question bank, track topic-level performance, and revisit every missed question with explanations and PDF page references.</p>
+    <div class="hero-meta"><span>64 database questions</span><span>39 topic labels</span><span>Medium + Hard</span><span>MCQ + True/False</span></div>
+   </section>
+   <section id="view-setup">
+    <div class="panel" id="setupPanel">
+     <h3>Build your quiz</h3><p class="sub">Choose a topic, difficulty and question format. Leave a filter on “All” to include every matching question.</p>
+     <div class="filters">
+      <div class="field"><label for="topicSelect">Topics</label><select id="topicSelect" multiple aria-describedby="topicHelp"></select><div class="filter-help" id="topicHelp">No selection means all topics. Use Ctrl / ⌘ to select multiple topics.</div></div>
+      <div>
+       <div class="field"><label for="difficultySelect">Difficulty</label><select id="difficultySelect"><option value="All">All difficulties</option><option>Medium</option><option>Hard</option></select></div>
+       <div class="field" style="margin-top:13px"><label for="typeSelect">Question format</label><select id="typeSelect"><option value="All">All formats</option><option value="MCQ">Multiple choice</option><option value="True/False">True / False</option></select></div>
+       <div class="field" style="margin-top:13px"><label for="orderSelect">Question order</label><select id="orderSelect"><option value="mixed">Mixed order</option><option value="source">PDF order</option></select></div>
+      </div>
+     </div>
+     <div class="btn-row"><button class="btn btn-primary" id="startBtn">Start quiz</button><button class="btn btn-secondary" id="allBtn">Practice all questions</button><button class="btn btn-plain" id="resetFiltersBtn">Reset filters</button></div>
+     <p class="source-line">Source: approved Stage 2 question database, “BIS401_Lecture01_QuestionBank_Stage2.xlsx”. Page references point to the original Lecture 01 PDF.</p>
+    </div>
+    <div id="quizArea" class="panel hidden">
+     <div class="session-head"><div class="session-tags"><span class="tag" id="modeTag">All topics</span><span class="tag neutral" id="countTag">Question 1 of 1</span></div><div class="timer" id="timer">00:00</div></div>
+     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+     <div class="question-card">
+      <div class="q-meta"><span id="qid">Q001</span><span id="qDifficulty">MEDIUM · MCQ</span></div>
+      <div class="q-text" id="questionText"></div>
+      <div class="options" id="options"></div>
+      <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+      <div class="source-line" id="sourceLine"></div>
+      <div class="question-controls"><button class="btn btn-plain" id="quitBtn">End quiz</button><span class="kbd" id="answeredLabel">Choose an answer to continue</span><button class="btn btn-primary" id="nextBtn" disabled>Next question →</button></div>
+     </div>
+    </div>
+   </section>
+   <section id="view-wrong" class="hidden">
+    <div class="panel"><h3>Wrong answers review</h3><p class="sub">Questions missed in previous attempts stay here until you answer them correctly in a retry.</p>
+     <div class="btn-row" style="margin-top:0;margin-bottom:15px"><button class="btn btn-primary" id="retryWrongBtn">Retry wrong answers</button><button class="btn btn-plain" id="clearWrongBtn">Clear review list</button></div>
+     <div id="wrongList" class="review-list"></div>
+    </div>
+   </section>
+   <section id="view-report" class="hidden">
+    <div class="panel"><h3>Performance overview</h3><p class="sub">Cumulative performance across completed attempts on this device.</p><div class="report-grid" id="reportStats"></div></div>
+    <div class="panel"><h3>Section performance</h3><p class="sub">Accuracy is calculated from the questions you have answered in each topic.</p><div class="table-wrap"><table><thead><tr><th>Topic</th><th>Answered</th><th>Correct</th><th>Accuracy</th></tr></thead><tbody id="topicReport"></tbody></table></div></div>
+    <div class="panel"><h3>Achievements</h3><div class="badges" id="badgeList"></div></div>
+    <div class="panel"><h3>Latest quiz report</h3><div id="latestReport" class="empty">Complete a quiz to generate your first report.</div></div>
+    <div class="btn-row"><button class="btn btn-secondary" id="exportReportBtn">Export performance JSON</button><button class="btn btn-plain" id="clearProgressBtn">Reset saved progress</button></div>
+   </section>
+   <section id="finalArea" class="hidden">
+    <div class="panel">
+     <h3>Quiz complete</h3><p class="sub">Your attempt summary and topic breakdown.</p>
+     <div class="report-grid" id="finalStats"></div>
+     <div style="margin-top:18px"><h3 style="font-size:14px">Section performance</h3><div class="table-wrap"><table><thead><tr><th>Topic</th><th>Answered</th><th>Correct</th><th>Accuracy</th></tr></thead><tbody id="finalTopicReport"></tbody></table></div></div>
+     <div style="margin-top:18px"><h3 style="font-size:14px">Achievements earned</h3><div class="badges" id="finalBadges"></div></div>
+     <div class="btn-row"><button class="btn btn-primary" id="againBtn">Build another quiz</button><button class="btn btn-secondary" id="finalRetryBtn">Retry missed questions</button><button class="btn btn-plain" id="finalExportBtn">Export this report</button></div>
+    </div>
+   </section>
+  </main>
+ </div>
+ <div class="footer">BIS401 · Lecture 01 question bank · Study tool for the uploaded course material</div>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+"use strict";
+const QUESTIONS = [{"Question_ID": "Q001", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Course plan", "PDF_Page": 5, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which chapter focuses on Data Warehouse and Data Modeling?", "Option_A": "Chapter 01", "Option_B": "Chapter 02", "Option_C": "Chapter 03", "Option_D": "Chapter 05", "Correct_Answer": "C – Chapter 03", "Explanation_Correct": "The course plan assigns Data Warehouse and Data Modeling to Chapter 03.", "Explanation_Incorrect": "A: BI overview. B: data types, statistics modeling and visualization. D: Data Mining.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q002", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Decision types", "PDF_Page": 15, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which decision type concerns day-to-day activities that keep routine organizational operations efficient?", "Option_A": "Strategic", "Option_B": "Tactical", "Option_C": "Operational", "Option_D": "Executive", "Correct_Answer": "C – Operational", "Explanation_Correct": "Operational decisions concern routine daily activities.", "Explanation_Incorrect": "A: long-term direction. B: implementation of strategy. D: not one of the three categories listed.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q003", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Decision types and BI roles", "PDF_Page": 16, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "A company investigates declining campaign ROI, examines customer segmentation, and reallocates marketing budget across channels. Which pairing best matches the lecture?", "Option_A": "Strategic – Real-time analysis", "Option_B": "Tactical – Diagnostic/Prescriptive analysis", "Option_C": "Operational – Predictive analysis", "Option_D": "Tactical – Descriptive analysis only", "Correct_Answer": "B", "Explanation_Correct": "The tactical example includes campaign performance, segmentation, bottlenecks and diagnostic/prescriptive analysis.", "Explanation_Incorrect": "A: strategic concerns long-term direction. C: operational concerns daily activity. D: the slide specifies diagnostic/prescriptive, not descriptive only.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q004", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI definitions", "PDF_Page": 17, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Who is associated with the 1989 BI definition describing an umbrella term of architectures, tools, databases, analytical tools, applications and methodologies?", "Option_A": "William H. Inmon", "Option_B": "Howard Dresner", "Option_C": "Rubin", "Option_D": "Ackoff", "Correct_Answer": "B – Howard Dresner", "Explanation_Correct": "The slide attributes the 1989 definition to Howard Dresner.", "Explanation_Incorrect": "A: Data Warehouse definition. C: missing-data taxonomy. D: DIKW reference.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q005", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI components and functions", "PDF_Page": 19, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which BI activity stores and organizes collected data in repositories such as Data Warehouses, Data Marts or Data Lakes?", "Option_A": "Data gathering", "Option_B": "Data storage", "Option_C": "Data visualization", "Option_D": "Decision interpretation", "Correct_Answer": "B – Data storage", "Explanation_Correct": "The slide defines data storage as organizing collected data in centralized repositories.", "Explanation_Incorrect": "A extracts data. C presents analytical outputs visually. D interprets insights for action.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q006", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI definitions", "PDF_Page": 20, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "According to Chen, Chiang and Storey (2012), what is the purpose of BI&A?", "Option_A": "Replace all human decision-makers", "Option_B": "Analyze critical business data to understand the business and market and make timely decisions", "Option_C": "Store transactions without analysis", "Option_D": "Analyze only competitor information", "Correct_Answer": "B", "Explanation_Correct": "The definition connects analytical techniques, technologies and practices to understanding the business/market and timely decisions.", "Explanation_Incorrect": "A is not stated. C omits analysis. D excludes internal business data.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q007", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI objectives", "PDF_Page": 22, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "What transformation sequence does the lecture give for the BI process?", "Option_A": "Decisions → Data → Information → Actions", "Option_B": "Data → Information → Decisions → Actions", "Option_C": "Information → Actions → Data → Decisions", "Option_D": "Data → Actions → Information → Decisions", "Correct_Answer": "B", "Explanation_Correct": "The slide explicitly describes data becoming information, then decisions, then actions.", "Explanation_Incorrect": "A, C and D rearrange the stated sequence.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q008", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Evolution of information systems", "PDF_Page": 24, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which system provides structured reports to support basic managerial decisions?", "Option_A": "MIS", "Option_B": "DSS", "Option_C": "ERP", "Option_D": "Data Mining", "Correct_Answer": "A – MIS", "Explanation_Correct": "MIS is defined as systems providing structured reports for basic managerial decisions.", "Explanation_Incorrect": "B supports semi/unstructured decisions with data and models. C integrates enterprise functions. D discovers patterns.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q009", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Evolution of information systems", "PDF_Page": 24, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "Which technology captures expert knowledge using IF–THEN rules to mimic human reasoning?", "Option_A": "Executive Information System", "Option_B": "AI / Expert System", "Option_C": "Relational DBMS", "Option_D": "SaaS", "Correct_Answer": "B – AI / Expert System", "Explanation_Correct": "The lecture describes AI/Expert Systems as rule-based systems using expert knowledge.", "Explanation_Incorrect": "A provides executive dashboards. C stores relational tables. D is subscription-based software delivery.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q010", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI applications – banking", "PDF_Page": 25, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "A bank monitors payments in real time and flags transactions that differ from a customer's normal behavior. Which BI application is this?", "Option_A": "Customer segmentation", "Option_B": "Fraud detection", "Option_C": "Dynamic pricing", "Option_D": "Recommendation engine", "Correct_Answer": "B – Fraud detection", "Explanation_Correct": "The banking example describes detecting unusual transaction behavior to flag potential fraud.", "Explanation_Incorrect": "A groups customers. C adjusts prices. D recommends products or content.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q011", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI applications – retail", "PDF_Page": 26, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "An e-commerce platform groups customers by purchase frequency and spending and identifies customers likely to cancel subscriptions. Which combination is described?", "Option_A": "Fraud detection and algorithmic trading", "Option_B": "Customer segmentation and churn prediction", "Option_C": "Dynamic pricing and credit scoring", "Option_D": "Recommendation engines and spatial analysis", "Correct_Answer": "B", "Explanation_Correct": "The slide explicitly combines customer grouping with identifying likely subscription cancellations.", "Explanation_Incorrect": "A are finance examples. C credit scoring concerns loan default risk. D does not describe cancellation prediction.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q012", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Multidisciplinary BI", "PDF_Page": 27, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which four disciplines are shown as contributing to Business Intelligence?", "Option_A": "Computer Science; AI/ML; Statistics/Mathematics; Knowledge Domain", "Option_B": "Marketing; Accounting; Law; HR", "Option_C": "Networking; Cybersecurity; Graphic Design; Logistics", "Option_D": "Economics; History; Literature; Sociology", "Correct_Answer": "A", "Explanation_Correct": "These are the four areas shown in Figure 1.", "Explanation_Incorrect": "B–D do not match the four areas in the figure.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q013", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "DIK / DIKW hierarchy", "PDF_Page": 29, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which concept refers to raw, unformatted facts, numbers, symbols or observations without context?", "Option_A": "Data", "Option_B": "Information", "Option_C": "Knowledge", "Option_D": "Wisdom", "Correct_Answer": "A – Data", "Explanation_Correct": "The slide defines data as raw observations without context, purpose or intrinsic meaning.", "Explanation_Incorrect": "B is processed/contextualized data. C synthesizes information with expertise. Wisdom is not separately defined in the three-level description.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q014", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "DIK / DIKW hierarchy", "PDF_Page": 30, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "A retailer reports that monthly product revenue reached $15,000 in August, down 20% year over year. Which DIK level is this?", "Option_A": "Data", "Option_B": "Information", "Option_C": "Knowledge", "Option_D": "Raw observation", "Correct_Answer": "B – Information", "Explanation_Correct": "The value is structured and contextualized with a period and year-over-year comparison.", "Explanation_Incorrect": "A would be the uncontextualized raw value. C would explain why it fell and guide action. D is another description of raw data.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q015", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Types of analytics", "PDF_Page": 32, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which analytics type answers 'Why did it happen?'", "Option_A": "Descriptive", "Option_B": "Diagnostic", "Option_C": "Predictive", "Option_D": "Prescriptive", "Correct_Answer": "B – Diagnostic", "Explanation_Correct": "Diagnostic analytics investigates causes of observed trends or anomalies.", "Explanation_Incorrect": "A asks what happened. C asks what will happen. D asks what action should be taken.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q016", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Types of analytics", "PDF_Page": 32, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "An airline uses optimization, seat availability, weather forecasts and competitor pricing to determine ticket prices that maximize yield. Which analytics type is this?", "Option_A": "Descriptive", "Option_B": "Diagnostic", "Option_C": "Predictive", "Option_D": "Prescriptive", "Correct_Answer": "D – Prescriptive", "Explanation_Correct": "Prescriptive analytics combines predictive insights with optimization to prescribe decisions.", "Explanation_Incorrect": "A summarizes history. B identifies causes. C estimates future occurrences but does not itself prescribe the action.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q017", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "DIK / DIKW hierarchy", "PDF_Page": 29, "Difficulty": "Medium", "Question_Type": "True/False", "Question": "Information is created by processing, structuring, categorizing and contextualizing data.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "True", "Explanation_Correct": "This is the definition of information on page 29.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q018", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Types of analytics", "PDF_Page": 32, "Difficulty": "Hard", "Question_Type": "True/False", "Question": "Predictive analytics focuses on finding the root cause of an already-observed anomaly.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "False", "Explanation_Correct": "Root-cause investigation is diagnostic analytics; predictive analytics estimates future occurrences.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q019", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI lifecycle", "PDF_Page": 33, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which phase immediately follows Data Preparation in the six-stage BI process?", "Option_A": "Business Understanding", "Option_B": "Data Visualization", "Option_C": "Data Analysis", "Option_D": "Interpret and Make Decision", "Correct_Answer": "C – Data Analysis", "Explanation_Correct": "Data Analysis is stage 4, following Data Preparation at stage 3.", "Explanation_Incorrect": "A is stage 1. B is stage 5. D is stage 6.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q020", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI lifecycle – Data Understanding", "PDF_Page": 34, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "An analyst inspects raw sources, verifies quantitative versus categorical data types and assesses completeness. Which phase is this?", "Option_A": "Business Understanding", "Option_B": "Data Understanding", "Option_C": "Data Preparation", "Option_D": "Data Analysis", "Correct_Answer": "B – Data Understanding", "Explanation_Correct": "These are key tasks of Data Understanding.", "Explanation_Incorrect": "A defines business objectives. C preprocesses data. D applies analytical methods.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q021", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI lifecycle – Data Preparation", "PDF_Page": 34, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "An analyst handles missing values, filters outliers, scales features and encodes categorical fields to construct the final n×d matrix. Which phase is this?", "Option_A": "Data Understanding", "Option_B": "Data Preparation", "Option_C": "Data Visualization", "Option_D": "Business Understanding", "Correct_Answer": "B – Data Preparation", "Explanation_Correct": "The slide lists these tasks under Data Preparation.", "Explanation_Incorrect": "A is initial inspection. C communicates outputs visually. D frames the business problem.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q022", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI lifecycle – interpretation", "PDF_Page": 35, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "Which phase interprets quantitative visual insights in business context to drive operational actions or automated interventions?", "Option_A": "Data Understanding", "Option_B": "Data Preparation", "Option_C": "Data Visualization", "Option_D": "Interpret & Make Decision", "Correct_Answer": "D – Interpret & Make Decision", "Explanation_Correct": "This is the definition of the final decision-support phase.", "Explanation_Incorrect": "A explores data. B preprocesses. C constructs charts and dashboards.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q023", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI lifecycle", "PDF_Page": 33, "Difficulty": "Medium", "Question_Type": "True/False", "Question": "The BI process diagram presents six main stages.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "True", "Explanation_Correct": "The diagram numbers six stages from Business Understanding to Interpret & Make Decision.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q024", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI lifecycle – unlabeled validation row", "PDF_Page": 35, "Difficulty": "Hard", "Question_Type": "True/False", "Question": "On page 35, the row describing cross-validation metrics (Accuracy, Precision, Recall, R² and RMSE) has a clearly visible phase label in the left column.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "False", "Explanation_Correct": "The row's phase-name cell is blank in the original slide. Its intended phase cannot be assigned confidently from that slide.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported with limitation", "Validation_Notes": "The source visually leaves the phase cell blank; do not infer a phase label."}, {"Question_ID": "Q025", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "OLTP vs OLAP", "PDF_Page": 37, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which workload is characterized by high-frequency, low-latency write and update operations?", "Option_A": "Analytical workload", "Option_B": "Operational workload", "Option_C": "Visualization workload", "Option_D": "Prescriptive workload", "Correct_Answer": "B – Operational workload", "Explanation_Correct": "The lecture characterizes operational workloads by frequent writes and updates.", "Explanation_Incorrect": "A emphasizes complex reads. C is a presentation activity. D is an analytics category.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q026", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "OLTP vs OLAP", "PDF_Page": 38, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "Why can complex analytical queries run directly on operational databases cause problems?", "Option_A": "They eliminate transactions", "Option_B": "They can cause database locking and resource consumption that degrades transaction performance", "Option_C": "They automatically normalize databases", "Option_D": "They prevent historical data collection", "Correct_Answer": "B", "Explanation_Correct": "The slide identifies database locking and CPU/RAM consumption as two critical failures.", "Explanation_Incorrect": "A is false. C is not an automatic effect of queries. D is not the stated issue.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q027", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "OLTP vs OLAP", "PDF_Page": 39, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "Which storage-orientation pairing matches the lecture?", "Option_A": "OLTP column-oriented; OLAP row-oriented", "Option_B": "OLTP row-oriented; OLAP columnar-oriented", "Option_C": "Both row-oriented", "Option_D": "Both columnar-oriented", "Correct_Answer": "B", "Explanation_Correct": "The comparison table lists OLTP as row-oriented and OLAP as columnar-oriented.", "Explanation_Incorrect": "A reverses the pairing. C assigns row storage to OLAP. D assigns columnar storage to OLTP.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q028", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data Warehouse vs OLAP", "PDF_Page": 44, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "Which statement correctly distinguishes a Data Warehouse from OLAP?", "Option_A": "DW is the analytical engine; OLAP is the repository", "Option_B": "DW is centralized storage; OLAP is analytical processing technology", "Option_C": "Both are transactional database systems", "Option_D": "Both are exclusively visualization tools", "Correct_Answer": "B", "Explanation_Correct": "The slide describes DW as storage/infrastructure and OLAP as processing/computing.", "Explanation_Incorrect": "A reverses roles. C misclassifies them. D incorrectly limits their functions.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q029", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data Warehouse definition", "PDF_Page": 42, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Who is associated with the definition of a Data Warehouse as subject-oriented, integrated, time-variant and nonvolatile?", "Option_A": "Howard Dresner", "Option_B": "William H. Inmon", "Option_C": "Negash", "Option_D": "Chen", "Correct_Answer": "B – William H. Inmon", "Explanation_Correct": "The slide attributes the definition to William H. Inmon.", "Explanation_Incorrect": "A is linked to a BI definition. C and D are cited for BI/BI&A definitions.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q030", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data Warehouse benefits", "PDF_Page": 45, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "An organization has isolated data across ERP, CRM, POS and flat files. Which DW benefit directly addresses this?", "Option_A": "Integrating multi-source data into a unified schema", "Option_B": "Increasing database locking", "Option_C": "Removing historical records", "Option_D": "Increasing independent data silos", "Correct_Answer": "A", "Explanation_Correct": "The DW addresses data silos and fragmentation and supports a Single Source of Truth.", "Explanation_Incorrect": "B is a problem to avoid. C contradicts historical retention. D worsens fragmentation.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q031", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "OLTP vs OLAP", "PDF_Page": 39, "Difficulty": "Medium", "Question_Type": "True/False", "Question": "OLTP and OLAP are complementary architectures, and neither can replace the other.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "True", "Explanation_Correct": "The slide explicitly states that the architectures are complementary and neither replaces the other.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q032", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data Warehouse benefits", "PDF_Page": 45, "Difficulty": "Hard", "Question_Type": "True/False", "Question": "A Data Warehouse solves lack of temporal depth by overwriting old records to maintain transactional speed.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "False", "Explanation_Correct": "The DW stores cumulative, nonvolatile historical data; overwriting or purging records is described as an OLTP limitation.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q033", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Basic data types", "PDF_Page": 47, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which quantitative data type can take values across a continuous range?", "Option_A": "Discrete", "Option_B": "Continuous", "Option_C": "Nominal", "Option_D": "Ordinal", "Correct_Answer": "B – Continuous", "Explanation_Correct": "The slide lists age, weight and blood pressure as continuous examples.", "Explanation_Incorrect": "A is discrete/countable. C is categorical without hierarchy. D is categorical with hierarchy.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q034", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Basic data types", "PDF_Page": 47, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Satisfaction levels ordered as low, medium and high are an example of:", "Option_A": "Nominal", "Option_B": "Ordinal", "Option_C": "Continuous", "Option_D": "Discrete numerical", "Correct_Answer": "B – Ordinal", "Explanation_Correct": "Ordinal data have a hierarchy or order.", "Explanation_Incorrect": "A has no hierarchy. C is continuous numerical data. D is countable numerical data.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q035", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data dependency classification", "PDF_Page": 48, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "A dataset contains sensor measurements every second, and successive measurements are likely related. How is it classified?", "Option_A": "Nondependency-oriented", "Option_B": "Dependency-oriented", "Option_C": "Nominal only", "Option_D": "Independent categorical", "Correct_Answer": "B – Dependency-oriented", "Explanation_Correct": "The slide describes implicit dependencies between successive time-series values.", "Explanation_Incorrect": "A has no specified dependencies. C and D do not describe the sequential numeric dependency.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q036", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Quantitative multidimensional data", "PDF_Page": 50, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "A medical dataset contains patient age, weight and blood pressure as numerical features. Which category fits?", "Option_A": "Text data", "Option_B": "Quantitative multidimensional data", "Option_C": "Network data", "Option_D": "Binary and set data", "Correct_Answer": "B", "Explanation_Correct": "The slide uses medical records with age, weight and blood pressure as its example.", "Explanation_Incorrect": "A uses document-term representations. C uses nodes and edges. D uses binary flags or sets.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q037", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Categorical and mixed-attribute data", "PDF_Page": 50, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "An employee dataset combines age with department and marital status. Which category fits?", "Option_A": "Purely quantitative multidimensional", "Option_B": "Categorical and mixed-attribute data", "Option_C": "Time-series data", "Option_D": "Spatial data", "Correct_Answer": "B", "Explanation_Correct": "The example combines quantitative and categorical attributes.", "Explanation_Incorrect": "A excludes categorical fields. C requires sequential context. D involves geographic locations.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q038", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Binary and set data", "PDF_Page": 52, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "A supermarket records whether bread and milk were purchased using 0/1 indicators. Which category fits?", "Option_A": "Text data", "Option_B": "Binary and set data", "Option_C": "Spatial data", "Option_D": "Continuous time-series", "Correct_Answer": "B", "Explanation_Correct": "Binary indicators represent item presence or absence.", "Explanation_Incorrect": "A is text. C is geographic. D is sequential continuous measurement.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q039", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Text data", "PDF_Page": 52, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "How are text collections represented in the analytical framework described in the lecture?", "Option_A": "Document-term matrix of normalized word frequencies, omitting exact word order", "Option_B": "Geographic coordinates", "Option_C": "Graph of physical locations", "Option_D": "Continuous timestamped measurements", "Correct_Answer": "A", "Explanation_Correct": "The slide describes an n×d document-term vector-space matrix capturing normalized word frequencies while omitting exact word order.", "Explanation_Incorrect": "B describes spatial data. C describes graph structures. D describes time-series data.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q040", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Discrete sequences and strings", "PDF_Page": 55, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which example best represents discrete sequences and strings?", "Option_A": "A single patient weight measurement", "Option_B": "Web access logs with sequences of visited URL paths", "Option_C": "Employee ages", "Option_D": "Geographic coordinates only", "Correct_Answer": "B", "Explanation_Correct": "The slide gives URL paths and IP addresses across timestamps as an example.", "Explanation_Incorrect": "A and C are not sequences in the described sense. D is spatial.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q041", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Spatial data", "PDF_Page": 57, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "A meteorological dataset measures sea-surface temperature and atmospheric pressure at latitude/longitude coordinates. What type is it?", "Option_A": "Network and graph data", "Option_B": "Spatial data", "Option_C": "Text data", "Option_D": "Binary and set data", "Correct_Answer": "B", "Explanation_Correct": "Measurements at geographic coordinates are spatial data.", "Explanation_Incorrect": "A requires nodes/edges. C is text representation. D represents item presence/absence.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q042", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Network and graph data", "PDF_Page": 57, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "A social media dataset represents user profiles as nodes and friendships as edges. Which structure is this?", "Option_A": "Time-series", "Option_B": "Network and graph", "Option_C": "Document-term matrix", "Option_D": "Continuous numerical", "Correct_Answer": "B", "Explanation_Correct": "The slide defines graph data through nodes and explicit relationship edges.", "Explanation_Incorrect": "A is sequential over time. C represents text. D represents numerical measurements.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q043", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Basic data types", "PDF_Page": 47, "Difficulty": "Medium", "Question_Type": "True/False", "Question": "Nominal data have a natural hierarchy or ranking.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "False", "Explanation_Correct": "Nominal data have no hierarchy; ordinal data have a hierarchy.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q044", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data dependency classification", "PDF_Page": 48, "Difficulty": "Hard", "Question_Type": "True/False", "Question": "Demographic records containing age, gender and ZIP code are given as an example of nondependency-oriented data.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "True", "Explanation_Correct": "The lecture uses this as an example of records without specified dependencies.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q045", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Text data", "PDF_Page": 52, "Difficulty": "Hard", "Question_Type": "True/False", "Question": "The document-term representation described in the lecture preserves the exact ordering of every word in the original documents.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "False", "Explanation_Correct": "The described representation captures normalized word frequencies and omits exact word ordering.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q046", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Network and graph data", "PDF_Page": 57, "Difficulty": "Medium", "Question_Type": "True/False", "Question": "In a graph, nodes represent data items and edges represent explicit relationships.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "True", "Explanation_Correct": "This is the definition of graph data on page 57.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q047", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Moneyball case context", "PDF_Page": 62, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "What central organizational challenge faced the Oakland A's in the Moneyball assignment context?", "Option_A": "Excessive financial resources", "Option_B": "Severe budget constraints compared with rival teams", "Option_C": "Complete absence of historical performance data", "Option_D": "A requirement to eliminate statistical analysis", "Correct_Answer": "B", "Explanation_Correct": "The PDF says the General Manager faced severe budget constraints compared with rival teams.", "Explanation_Incorrect": "A reverses the stated situation. C is unsupported. D contradicts the described use of statistics and data science.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q048", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Moneyball assignment requirements", "PDF_Page": 63, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "Which dimensions does the assignment require students to compare between traditional scouting and the data-driven approach?", "Option_A": "Data sources, human cognitive biases, decision-making mechanisms", "Option_B": "Storage orientation, latency, query type", "Option_C": "Data Warehouse costs, cloud capacity, APIs", "Option_D": "Nominal values, ordinal values, continuous values", "Correct_Answer": "A", "Explanation_Correct": "These are the three explicit comparison dimensions in Part 1.", "Explanation_Incorrect": "B–D are unrelated to the assignment's requested comparison.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q049", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Moneyball KPI engineering", "PDF_Page": 64, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which two traditional baseball evaluation metrics are explicitly named in the assignment?", "Option_A": "Revenue and profit", "Option_B": "RBIs and Stolen Bases", "Option_C": "Accuracy and Precision", "Option_D": "Mean and Median", "Correct_Answer": "B", "Explanation_Correct": "The slide names Runs Batted In (RBIs) and Stolen Bases.", "Explanation_Incorrect": "A are not the metrics named. C are model metrics. D are statistical summaries.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q050", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Moneyball Golden Metric", "PDF_Page": 64, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "What does the assignment explicitly ask students to identify as the Golden Metric?", "Option_A": "Runs Batted In", "Option_B": "The specific metric chosen to anchor the new team assembly strategy", "Option_C": "Batting average", "Option_D": "A metric that the PDF names as unavailable", "Correct_Answer": "B", "Explanation_Correct": "The assignment asks students to identify the metric but does not provide its answer in the slide text.", "Explanation_Incorrect": "A is named as a traditional criterion, not established as the Golden Metric. C is not stated. D is not the wording or answer.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q051", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Moneyball case context", "PDF_Page": 62, "Difficulty": "Medium", "Question_Type": "True/False", "Question": "The Moneyball case describes using statistical analysis and data science rather than relying only on traditional scouts and intuition.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "True", "Explanation_Correct": "The assignment context explicitly contrasts data science/statistical analysis with traditional scouting and gut-feel intuition.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q052", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Moneyball Golden Metric", "PDF_Page": 64, "Difficulty": "Hard", "Question_Type": "True/False", "Question": "The uploaded PDF explicitly gives the name and calculation of the Golden Metric.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "False", "Explanation_Correct": "Page 64 asks students to identify it but does not provide its name or calculation.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported with limitation", "Validation_Notes": "The answer is not supplied in the source; question tests recognition of source limitation."}, {"Question_ID": "Q053", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI system architecture", "PDF_Page": 41, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which of the following is one of the four major BI system components identified in the lecture?", "Option_A": "Data Warehouse with its source data", "Option_B": "Payroll processing", "Option_C": "Employee recruitment", "Option_D": "Office automation", "Correct_Answer": "A", "Explanation_Correct": "The four components are DW with source data, business analytics, BPM, and user interface.", "Explanation_Incorrect": "B–D are not listed as major BI architecture components.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q054", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "BI system architecture", "PDF_Page": 41, "Difficulty": "Medium", "Question_Type": "True/False", "Question": "A dashboard is given as an example of the user interface component of a BI system.", "Option_A": null, "Option_B": null, "Option_C": null, "Option_D": null, "Correct_Answer": "True", "Explanation_Correct": "The slide identifies the user interface and gives a dashboard as an example.", "Explanation_Incorrect": "The opposite statement conflicts with the definition or relationship stated in the PDF.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q055", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Business evolution timeline", "PDF_Page": 23, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which sequence is shown along the bottom of the business evolution timeline?", "Option_A": "Decision Support Systems → Enterprise/Executive IS → Business Intelligence → Analytics → Big Data", "Option_B": "Big Data → Analytics → BI → DSS", "Option_C": "ERP → CRM → OLTP → OLAP → AI", "Option_D": "MIS → Data Mining → DSS → Cloud Computing", "Correct_Answer": "A", "Explanation_Correct": "The figure labels the progression as Decision Support Systems, Enterprise/Executive IS, Business Intelligence, Analytics and Big Data.", "Explanation_Incorrect": "B reverses the timeline. C and D are not the displayed sequence.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q056", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Business evolution timeline", "PDF_Page": 23, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "According to the business evolution timeline, which stage follows Business Intelligence?", "Option_A": "Enterprise/Executive IS", "Option_B": "Analytics", "Option_C": "Decision Support Systems", "Option_D": "Relational DBMS", "Correct_Answer": "B – Analytics", "Explanation_Correct": "The timeline shows Business Intelligence followed by Analytics, then Big Data.", "Explanation_Incorrect": "A and C appear earlier in the timeline; D is not a stage in the displayed progression.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q057", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "OLTP/OLAP e-commerce scenario", "PDF_Page": 40, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "In the e-commerce diagram, what happens after a purchase is sent from the user app?", "Option_A": "It is sent to the OLTP database", "Option_B": "It is sent directly to the executive dashboard", "Option_C": "It is sent directly to a data scientist", "Option_D": "It bypasses the database", "Correct_Answer": "A", "Explanation_Correct": "The diagram shows Purchase flowing from User App to OLTP Database.", "Explanation_Incorrect": "B and C are not the depicted immediate destination. D contradicts the flow.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q058", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "OLTP/OLAP e-commerce scenario", "PDF_Page": 40, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "According to the e-commerce diagram, which path supports the executive dashboard?", "Option_A": "User App → Dashboard directly", "Option_B": "OLTP Database → ETL/ELT Pipeline → Data Warehouse/OLAP → OLAP Query → Executive Dashboard", "Option_C": "Dashboard → OLTP Database → User App", "Option_D": "OLAP Query → OLTP Database → Purchase", "Correct_Answer": "B", "Explanation_Correct": "The visual shows the OLTP database feeding a Data Warehouse/OLAP through an ETL/ELT pipeline, with an OLAP query supporting the dashboard.", "Explanation_Incorrect": "A skips the analytical path. C reverses the flow. D does not match the diagram.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q059", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data Warehouse architecture", "PDF_Page": 43, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which sequence of major layers is shown in the Data Warehouse architecture diagram?", "Option_A": "Data sources → Staging area → Storage layer → Presentation layer", "Option_B": "Presentation → Staging → Sources → Storage", "Option_C": "Storage → Sources → Presentation → Staging", "Option_D": "Sources → Presentation → Staging → Storage", "Correct_Answer": "A", "Explanation_Correct": "The diagram places data sources first, followed by staging, storage and presentation.", "Explanation_Incorrect": "B–D reverse the displayed architecture sequence.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q060", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data Warehouse architecture", "PDF_Page": 43, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "Which component is shown inside the storage layer above the Data Warehouse and Data Marts?", "Option_A": "Metadata manager", "Option_B": "Reporting tools", "Option_C": "CRM system", "Option_D": "Operational systems", "Correct_Answer": "A – Metadata manager", "Explanation_Correct": "The storage layer diagram includes a Metadata manager above the warehouse/data marts.", "Explanation_Incorrect": "B and D are in the presentation layer. C is a source-system example.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q061", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data roles", "PDF_Page": 59, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which role is described as building the foundation by making reliable, clean and scalable data available?", "Option_A": "Data Engineer", "Option_B": "Data Analyst", "Option_C": "Data Scientist", "Option_D": "ML Engineer", "Correct_Answer": "A – Data Engineer", "Explanation_Correct": "Page 59 describes the Data Engineer as building the foundation and making data available.", "Explanation_Incorrect": "B tells the story through analysis. C discovers patterns/predicts. D deploys and operates models.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q062", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data roles", "PDF_Page": 59, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "Which role is associated with discovering the future through statistical analysis, machine learning and predictive modeling?", "Option_A": "Data Engineer", "Option_B": "Data Analyst", "Option_C": "Data Scientist", "Option_D": "Business Analyst", "Correct_Answer": "C – Data Scientist", "Explanation_Correct": "The page describes the Data Scientist as discovering the future, finding patterns and predicting.", "Explanation_Incorrect": "A builds infrastructure. B analyzes past data and communicates insights. D bridges business needs and data solutions.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q063", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data roles", "PDF_Page": 60, "Difficulty": "Medium", "Question_Type": "MCQ", "Question": "Which responsibility is explicitly listed for a Data Engineer on page 60?", "Option_A": "Define business requirements only", "Option_B": "Design data pipelines and build ETL/ELT processes", "Option_C": "Perform A/B testing as the primary duty", "Option_D": "Integrate LLMs and build intelligent agents", "Correct_Answer": "B", "Explanation_Correct": "The Data Engineer responsibilities include designing pipelines, building ETL/ELT, managing warehouses and ensuring quality.", "Explanation_Incorrect": "A is associated with business analysis. C is listed for Data Scientist. D is listed for AI Engineer.", "Validation_Status": "Source-supported", "Validation_Notes": null}, {"Question_ID": "Q064", "Lecture": "Chapter 01 – Introduction to Business Intelligence", "Topic": "Data roles", "PDF_Page": 60, "Difficulty": "Hard", "Question_Type": "MCQ", "Question": "Which role is described as building, training, deploying and monitoring machine-learning models at scale?", "Option_A": "Business Analyst", "Option_B": "Data Analyst", "Option_C": "Data Scientist", "Option_D": "Machine Learning Engineer", "Correct_Answer": "D – Machine Learning Engineer", "Explanation_Correct": "The slide's ML Engineer description includes developing, training, deploying and monitoring models.", "Explanation_Incorrect": "A bridges business needs and data solutions. B cleans/analyzes data and reports. C applies statistical methods and ML to solve problems and make predictions.", "Validation_Status": "Source-supported", "Validation_Notes": null}];
+const STORAGE_KEY = "bis401_quiz_studio_v1";
+const $ = id => document.getElementById(id);
+const unique = arr => [...new Set(arr)];
+const state = {
+ view:"setup", session:[], index:0, answered:{}, startedAt:null, timerId:null,
+ elapsed:0, retryMode:false, lastReport:null, progress:loadProgress()
+};
+function loadProgress(){
+ try{return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {answers:{},wrong:{},runs:0,latest:null};}
+ catch(e){return {answers:{},wrong:{},runs:0,latest:null};}
+}
+function saveProgress(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state.progress));}
+ catch(e){showToast("Browser storage is unavailable; progress will last only for this session.");}
+}
+function showToast(msg){
+ const t=$("toast");t.textContent=msg;t.classList.remove("hidden");
+ clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.add("hidden"),2500);
+}
+function correctKey(q){
+ const a=String(q.Correct_Answer||"").trim();
+ if(q.Question_Type==="True/False") return /^true$/i.test(a)?"True":"False";
+ const m=a.match(/^([A-D])(?:\s|$|[–—:-])/i);
+ return m?m[1].toUpperCase():a.slice(0,1).toUpperCase();
+}
+function answerOptions(q){
+ if(q.Question_Type==="True/False") return [{key:"True",text:"True"},{key:"False",text:"False"}];
+ return ["A","B","C","D"].map(k=>({key:k,text:q["Option_"+k]})).filter(o=>o.text!==null&&o.text!==undefined&&String(o.text).trim()!=="");
+}
+function init(){
+ $("bankCount").textContent=QUESTIONS.length+" verified questions";
+ const topics=unique(QUESTIONS.map(q=>q.Topic)).sort((a,b)=>a.localeCompare(b));
+ $("topicSelect").innerHTML=topics.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
+ document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+ $("startBtn").addEventListener("click",()=>startFromFilters(false));
+ $("allBtn").addEventListener("click",()=>{clearFilters();startSession([...QUESTIONS],false);});
+ $("resetFiltersBtn").addEventListener("click",clearFilters);
+ $("nextBtn").addEventListener("click",nextQuestion);
+ $("quitBtn").addEventListener("click",finishSession);
+ $("retryWrongBtn").addEventListener("click",retryWrong);
+ $("clearWrongBtn").addEventListener("click",clearWrong);
+ $("againBtn").addEventListener("click",()=>{showView("setup");$("finalArea").classList.add("hidden");});
+ $("finalRetryBtn").addEventListener("click",retryWrong);
+ $("finalExportBtn").addEventListener("click",exportLatest);
+ $("exportReportBtn").addEventListener("click",exportLatest);
+ $("clearProgressBtn").addEventListener("click",resetProgress);
+ updateDashboard();renderWrong();renderReport();
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function clearFilters(){
+ $("topicSelect").selectedIndex=-1;$("difficultySelect").value="All";$("typeSelect").value="All";$("orderSelect").value="mixed";
+}
+function startFromFilters(retry){
+ const selected=[...$("topicSelect").selectedOptions].map(o=>o.value);
+ let list=QUESTIONS.filter(q=>(!selected.length||selected.includes(q.Topic))&&
+  ($("difficultySelect").value==="All"||q.Difficulty===$("difficultySelect").value)&&
+  ($("typeSelect").value==="All"||q.Question_Type===$("typeSelect").value));
+ if($("orderSelect").value==="source")list.sort((a,b)=>a.PDF_Page-b.PDF_Page||a.Question_ID.localeCompare(b.Question_ID));
+ else list=shuffle(list);
+ startSession(list,retry);
+}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startSession(list,retry){
+ if(!list.length){showToast("No questions match these filters.");return;}
+ stopTimer();state.session=list;state.index=0;state.answered={};state.startedAt=Date.now();state.elapsed=0;state.retryMode=retry;state.lastReport=null;
+ $("setupPanel").classList.add("hidden");$("quizArea").classList.remove("hidden");$("finalArea").classList.add("hidden");
+ $("modeTag").textContent=retry?"Wrong answers retry":describeMode(list);
+ $("countTag").textContent=`Question 1 of ${list.length}`;
+ $("nextBtn").disabled=true;$("nextBtn").textContent="Next question →";
+ showView("setup");renderQuestion();startTimer();
+}
+function describeMode(list){
+ const topics=unique(list.map(q=>q.Topic));
+ return topics.length===1?topics[0]:`${list.length} questions · ${topics.length} topics`;
+}
+function renderQuestion(){
+ const q=state.session[state.index];if(!q)return;
+ $("qid").textContent=q.Question_ID;
+ $("qDifficulty").textContent=`${q.Difficulty.toUpperCase()} · ${q.Question_Type==="MCQ"?"MCQ":"TRUE / FALSE"}`;
+ $("countTag").textContent=`Question ${state.index+1} of ${state.session.length}`;
+ $("progressFill").style.width=`${(state.index/state.session.length)*100}%`;
+ $("questionText").textContent=q.Question;
+ $("sourceLine").textContent=`Source: Lecture 01 PDF · Page ${q.PDF_Page} · ${q.Topic}`;
+ $("feedback").className="feedback hidden";$("feedback").innerHTML="";
+ $("answeredLabel").textContent="Choose an answer to continue";
+ $("nextBtn").disabled=true;
+ $("nextBtn").textContent=state.index===state.session.length-1?"Finish quiz":"Next question →";
+ const existing=state.answered[q.Question_ID];
+ $("options").innerHTML=answerOptions(q).map((o,i)=>`<button class="option" data-answer="${esc(o.key)}"><span class="letter">${q.Question_Type==="True/False"?(o.key==="True"?"T":"F"):o.key}</span><span>${esc(o.text)}</span></button>`).join("");
+ $("options").querySelectorAll(".option").forEach(btn=>btn.addEventListener("click",()=>selectAnswer(btn.dataset.answer)));
+ if(existing)showFeedback(q,existing.answer,existing.correct,true);
+}
+function selectAnswer(answer){
+ const q=state.session[state.index];if(state.answered[q.Question_ID])return;
+ const isCorrect=answer===correctKey(q);
+ state.answered[q.Question_ID]={answer,correct:isCorrect};
+ const prev=state.progress.answers[q.Question_ID]||{attempts:0,correct:0};
+ prev.attempts++;if(isCorrect)prev.correct++;
+ prev.lastAnswer=answer;prev.lastCorrect=isCorrect;state.progress.answers[q.Question_ID]=prev;
+ if(isCorrect){delete state.progress.wrong[q.Question_ID];}
+ else state.progress.wrong[q.Question_ID]={answer,attemptedAt:new Date().toISOString()};
+ saveProgress();showFeedback(q,answer,isCorrect,false);
+ $("nextBtn").disabled=false;$("answeredLabel").textContent=isCorrect?"Correct answer":"Added to wrong-answer review";
+ updateDashboard();
+}
+function showFeedback(q,answer,isCorrect,restored){
+ const key=correctKey(q),opts=[...$("options").querySelectorAll(".option")];
+ opts.forEach(btn=>{
+  btn.disabled=true;
+  if(btn.dataset.answer===key)btn.classList.add("correct");
+  if(btn.dataset.answer===answer&&!isCorrect)btn.classList.add("wrong");
+  if(btn.dataset.answer===answer&&isCorrect)btn.classList.add("selected");
+ });
+ const fb=$("feedback");fb.className="feedback "+(isCorrect?"good":"bad");
+ const chosen=answerOptions(q).find(o=>o.key===answer);
+ const correct=answerOptions(q).find(o=>o.key===key);
+ const explanation= isCorrect?q.Explanation_Correct:q.Explanation_Incorrect;
+ fb.innerHTML=`<h4>${isCorrect?"✓ Correct":"✕ Not quite"}${restored?" · Previously answered":""}</h4>
+  <p><strong>Your answer:</strong> ${esc(chosen?chosen.text:answer)}</p>
+  ${!isCorrect?`<p><strong>Correct answer:</strong> ${esc(correct?correct.text:key)}</p>`:""}
+  <p><strong>Explanation:</strong> ${esc(q.Explanation_Correct||"No correct-answer explanation was supplied in the database.")}</p>
+  ${!isCorrect&&q.Explanation_Incorrect?`<p><strong>Why the other answer is incorrect:</strong> ${esc(q.Explanation_Incorrect)}</p>`:""}`;
+}
+function nextQuestion(){
+ if(!state.answered[state.session[state.index].Question_ID])return;
+ if(state.index<state.session.length-1){state.index++;renderQuestion();}
+ else finishSession();
+}
+function startTimer(){
+ updateTimer();state.timerId=setInterval(updateTimer,1000);
+}
+function updateTimer(){
+ if(!state.startedAt)return;
+ state.elapsed=Math.floor((Date.now()-state.startedAt)/1000);
+ const m=String(Math.floor(state.elapsed/60)).padStart(2,"0"),s=String(state.elapsed%60).padStart(2,"0");
+ $("timer").textContent=`${m}:${s}`;
+}
+function stopTimer(){if(state.timerId)clearInterval(state.timerId);state.timerId=null;}
+function finishSession(){
+ if(!state.session.length)return;
+ const completed=Object.keys(state.answered).length;
+ if(!completed){stopTimer();$("quizArea").classList.add("hidden");$("setupPanel").classList.remove("hidden");state.session=[];showToast("No answers recorded. Quiz ended.");return;}
+ stopTimer();updateTimer();
+ const rows=state.session.filter(q=>state.answered[q.Question_ID]);
+ const correct=rows.filter(q=>state.answered[q.Question_ID].correct).length;
+ const wrong=rows.length-correct;
+ const topicStats=buildTopicStats(rows,state.answered);
+ const report={date:new Date().toISOString(),total:state.session.length,answered:rows.length,correct,wrong,accuracy:Math.round(correct/rows.length*100),elapsed:state.elapsed,topics:topicStats,questionIds:rows.map(q=>q.Question_ID),retryMode:state.retryMode};
+ state.progress.runs++;state.progress.latest=report;saveProgress();state.lastReport=report;
+ $("quizArea").classList.add("hidden");$("setupPanel").classList.remove("hidden");$("finalArea").classList.remove("hidden");
+ renderFinal(report);updateDashboard();renderReport();showToast("Quiz report generated.");
+}
+function buildTopicStats(rows,answers){
+ const map={};
+ rows.forEach(q=>{if(!map[q.Topic])map[q.Topic]={topic:q.Topic,answered:0,correct:0};map[q.Topic].answered++;if(answers[q.Question_ID].correct)map[q.Topic].correct++;});
+ return Object.values(map).map(x=>({...x,accuracy:Math.round(x.correct/x.answered*100)})).sort((a,b)=>a.topic.localeCompare(b.topic));
+}
+function statsCards(el,items){$(el).innerHTML=items.map(x=>`<div class="report-card"><strong>${esc(x.value)}</strong><span>${esc(x.label)}</span></div>`).join("");}
+function renderTopicTable(el,stats){
+ $(el).innerHTML=stats.length?stats.map(s=>`<tr><td>${esc(s.topic)}</td><td>${s.answered}</td><td>${s.correct}</td><td><div class="topicbar"><span>${s.accuracy}%</span><span class="mini-track"><span class="mini-fill" style="display:block;width:${s.accuracy}%"></span></span></div></td></tr>`).join(""):`<tr><td colspan="4">No answers recorded yet.</td></tr>`;
+}
+function earnedBadges(report){
+ const all=[
+  {name:"First steps",desc:"Complete a quiz",ok:report&&report.answered>0},
+  {name:"Perfect run",desc:"100% accuracy in an attempt",ok:report&&report.accuracy===100},
+  {name:"Ten answered",desc:"Answer 10 or more questions in one attempt",ok:report&&report.answered>=10},
+  {name:"Topic explorer",desc:"Practice at least 5 topics in one attempt",ok:report&&report.topics.length>=5},
+  {name:"Persistence",desc:"Complete 3 quiz runs",ok:state.progress.runs>=3},
+  {name:"Comeback",desc:"Finish a wrong-answer retry",ok:report&&report.retryMode}
+ ];
+ return all;
+}
+function renderBadges(el,report){
+ $(el).innerHTML=earnedBadges(report).map(b=>`<span class="badge ${b.ok?"":"locked"}" title="${esc(b.desc)}">${b.ok?"★":"◇"} ${esc(b.name)}</span>`).join("");
+}
+function renderFinal(r){
+ statsCards("finalStats",[{value:`${r.accuracy}%`,label:"Accuracy"},{value:`${r.correct}/${r.answered}`,label:"Correct answers"},{value:formatTime(r.elapsed),label:"Time taken"}]);
+ renderTopicTable("finalTopicReport",r.topics);renderBadges("finalBadges",r);
+}
+function formatTime(sec){return `${Math.floor(sec/60)}m ${String(sec%60).padStart(2,"0")}s`;}
+function updateDashboard(){
+ const vals=Object.values(state.progress.answers||{}),attempted=vals.length;
+ const attempts=vals.reduce((n,x)=>n+(x.attempts||0),0),correct=vals.reduce((n,x)=>n+(x.correct||0),0);
+ $("statAttempted").textContent=attempted;$("statAccuracy").textContent=attempts?Math.round(correct/attempts*100)+"%":"—";
+ $("statWrong").textContent=Object.keys(state.progress.wrong||{}).length;$("statRuns").textContent=state.progress.runs||0;
+}
+function renderWrong(){
+ const ids=Object.keys(state.progress.wrong||{}),list=ids.map(id=>QUESTIONS.find(q=>q.Question_ID===id)).filter(Boolean);
+ $("wrongList").innerHTML=list.length?list.map(q=>{
+  const wrong=state.progress.wrong[q.Question_ID],opt=answerOptions(q).find(o=>o.key===wrong.answer);
+  return `<div class="review-item"><strong>${esc(q.Question_ID)} · ${esc(q.Topic)} · Page ${q.PDF_Page}</strong><p>${esc(q.Question)}</p><p>Your last answer: ${esc(opt?opt.text:wrong.answer)} · ${esc(q.Difficulty)}</p></div>`;
+ }).join(""):`<div class="empty">No saved wrong answers. Great work — keep practicing!</div>`;
+ $("retryWrongBtn").disabled=!list.length;$("clearWrongBtn").disabled=!list.length;
+}
+function retryWrong(){
+ const ids=Object.keys(state.progress.wrong||{}),list=ids.map(id=>QUESTIONS.find(q=>q.Question_ID===id)).filter(Boolean);
+ if(!list.length){showToast("Your wrong-answer list is empty.");return;}
+ startSession(shuffle(list),true);
+}
+function clearWrong(){
+ if(!confirm("Clear all saved wrong answers? Your overall scores will remain."))return;
+ state.progress.wrong={};saveProgress();renderWrong();updateDashboard();showToast("Wrong-answer list cleared.");
+}
+function renderReport(){
+ const vals=Object.entries(state.progress.answers||{});
+ const totalAttempts=vals.reduce((n,[,v])=>n+(v.attempts||0),0);
+ const correct=vals.reduce((n,[,v])=>n+(v.correct||0),0);
+ statsCards("reportStats",[{value:state.progress.runs||0,label:"Quiz runs"},{value:vals.length,label:"Unique questions answered"},{value:totalAttempts?Math.round(correct/totalAttempts*100)+"%":"—",label:"Overall accuracy"}]);
+ const topics={};
+ vals.forEach(([id,v])=>{const q=QUESTIONS.find(x=>x.Question_ID===id);if(!q)return;if(!topics[q.Topic])topics[q.Topic]={topic:q.Topic,answered:0,correct:0};topics[q.Topic].answered+=v.attempts||0;topics[q.Topic].correct+=v.correct||0;});
+ const stats=Object.values(topics).map(x=>({...x,accuracy:x.answered?Math.round(x.correct/x.answered*100):0})).sort((a,b)=>a.topic.localeCompare(b.topic));
+ renderTopicTable("topicReport",stats);renderBadges("badgeList",state.progress.latest);
+ const r=state.progress.latest;
+ $("latestReport").innerHTML=r?`<div class="report-grid">${[{value:r.accuracy+"%",label:"Latest accuracy"},{value:r.correct+"/"+r.answered,label:"Correct"},{value:formatTime(r.elapsed),label:"Duration"}].map(x=>`<div class="report-card"><strong>${x.value}</strong><span>${x.label}</span></div>`).join("")}</div><p class="source-line">Completed ${new Date(r.date).toLocaleString()} · ${r.retryMode?"Wrong-answer retry":"Standard quiz"}</p>`:`<div class="empty">Complete a quiz to generate your first report.</div>`;
+}
+function showView(view){
+ state.view=view;
+ ["setup","wrong","report"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ if(view==="wrong")renderWrong();if(view==="report")renderReport();
+}
+function exportLatest(){
+ const data={application:"BIS401 Quiz Studio",source:"BIS401_Lecture01_QuestionBank_Stage2.xlsx",progress:state.progress,exportedAt:new Date().toISOString()};
+ downloadFile("BIS401-performance-report.json",JSON.stringify(data,null,2),"application/json");
+}
+function downloadFile(name,data,type){
+ const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function resetProgress(){
+ if(!confirm("Reset all saved answers, wrong-answer reviews, achievements and quiz runs?"))return;
+ state.progress={answers:{},wrong:{},runs:0,latest:null};saveProgress();updateDashboard();renderWrong();renderReport();showToast("Saved progress reset.");
+}
+init();
+</script>
+</body>
+</html>
